@@ -1,7 +1,8 @@
-../Core/Src/main.c:78:5:main	8	static
-../Core/Src/main.c:128:6:SystemClock_Config	88	static
-../Core/Src/main.c:172:5:convertCCR	16	static
-../Core/Src/main.c:177:6:HAL_GPIO_EXTI_Callback	16	static
-../Core/Src/main.c:191:6:HAL_TIM_PeriodElapsedCallback	16	static
-../Core/Src/main.c:215:6:HAL_UART_RxCpltCallback	16	static
-../Core/Src/main.c:239:6:Error_Handler	4	static,ignoring_inline_asm
+../Core/Src/main.c:84:5:main	8	static
+../Core/Src/main.c:134:6:SystemClock_Config	88	static
+../Core/Src/main.c:178:5:convertCCR	16	static
+../Core/Src/main.c:183:6:HAL_GPIO_EXTI_Callback	16	static
+../Core/Src/main.c:196:6:HAL_TIM_IC_CaptureCallback	24	static
+../Core/Src/main.c:234:6:HAL_TIM_PeriodElapsedCallback	16	static
+../Core/Src/main.c:257:6:HAL_UART_RxCpltCallback	16	static
+../Core/Src/main.c:281:6:Error_Handler	4	static,ignoring_inline_asm

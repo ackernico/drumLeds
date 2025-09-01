@@ -47,6 +47,10 @@
 
 /* USER CODE BEGIN PV */
 uint8_t input;
+uint32_t ic1 = 0;
+uint32_t ic2 = 0;
+uint32_t rawValue = 0;
+
 char bufferMsg[50];
 
 char debugMsg[40];
@@ -54,10 +58,12 @@ char debugMsg[40];
 int tick = 0;
 int order = 0;
 int verf = 0;
+int isCaptured = 0;
 
-int bpmTime = 0;
 int beatCounter = 0;
+float bpmSum = 0;
 float bpm = 0;
+float period = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -178,7 +184,6 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
 	if(GPIO_Pin == B1_Pin)
 	{
-		beatCounter++;
 		order = 0;
 		tick = 0;
 		snprintf(bufferMsg, 50, "You have hitted the drum %i times!\r\n", beatCounter);
@@ -186,6 +191,44 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 		HAL_TIM_Base_Start_IT(&htim11);
 	}
 	else HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, GPIO_PIN_SET);
+}
+
+void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
+{
+	if(htim->Instance == TIM2)
+	{
+		if(isCaptured == 0)
+		{
+			ic1 = HAL_TIM_ReadCapturedValue(&htim2, TIM_CHANNEL_1);
+			isCaptured = 1;
+		}
+		else if(isCaptured == 1)
+		{
+			ic2 = HAL_TIM_ReadCapturedValue(&htim2, TIM_CHANNEL_1);
+			if(ic2 > ic1)
+			{
+				rawValue = ic2 - ic1;
+			}
+			else if(ic1 > ic2)
+			{
+				rawValue = (0xFFFFFFFF - ic1 + ic2);
+			}
+			isCaptured = 0;
+		}
+		period = (float)rawValue / 1000000.0f;
+		float bpmInstant = 60.0f / period;
+
+		bpmSum += bpmInstant;
+		beatCounter++;
+
+		if(beatCounter >= 4)
+		{
+			bpm = (bpmSum/beatCounter);
+			beatCounter = 0;
+			bpmSum = 0;
+		}
+
+	}
 }
 
 void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
@@ -209,7 +252,6 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 		}
 		__HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, convertCCR(tick));
 	}
-	if(htim->Instance == TIM10) bpmTime++;
 }
 
 void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
