@@ -1,0 +1,7 @@
+../Core/Src/main.c:78:5:main	1
+../Core/Src/main.c:128:6:SystemClock_Config	3
+../Core/Src/main.c:172:5:convertCCR	1
+../Core/Src/main.c:177:6:HAL_GPIO_EXTI_Callback	2
+../Core/Src/main.c:191:6:HAL_TIM_PeriodElapsedCallback	7
+../Core/Src/main.c:215:6:HAL_UART_RxCpltCallback	3
+../Core/Src/main.c:239:6:Error_Handler	1
