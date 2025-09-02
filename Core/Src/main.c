@@ -46,30 +46,34 @@
 /* Private variables ---------------------------------------------------------*/
 
 /* USER CODE BEGIN PV */
+
+/*GENERAL USE*/
 uint8_t input;
+
+char bufferMsg[50];
+char debugMsg[40];
+
+/*USED FOR RGB FADE*/
+int tick = 0;
+int order = 0;
+
+/*USED FOR BPM CALCULATION*/
 uint32_t ic1 = 0;
 uint32_t ic2 = 0;
 uint32_t rawValue = 0;
 
-char bufferMsg[50];
-
-char debugMsg[40];
-
-int tick = 0;
-int order = 0;
-int verf = 0;
 int isCaptured = 0;
-
 int beatCounter = 0;
 float bpmSum = 0;
 float bpm = 0;
-float period = 0;
+
+/*USED FOR MICROPHONE PROCESSING*/
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 /* USER CODE BEGIN PFP */
-
 /* USER CODE END PFP */
 
 /* Private user code ---------------------------------------------------------*/
@@ -112,7 +116,10 @@ int main(void)
   /* USER CODE BEGIN 2 */
 	__HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, 0);
 	HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_1);
+	HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_2);
+	HAL_TIM_PWM_Start(&htim3, TIM_CHANNEL_3);
 	HAL_TIM_IC_Start_IT(&htim2, TIM_CHANNEL_1);
+
 	HAL_UART_Receive_IT(&huart2, &input, 1);
   /* USER CODE END 2 */
 
@@ -190,7 +197,6 @@ void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 		HAL_UART_Transmit_IT(&huart2, (uint8_t*)bufferMsg, strlen(bufferMsg));
 		HAL_TIM_Base_Start_IT(&htim11);
 	}
-	else HAL_GPIO_WritePin(LD2_GPIO_Port, LD2_Pin, GPIO_PIN_SET);
 }
 
 void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
@@ -215,7 +221,7 @@ void HAL_TIM_IC_CaptureCallback(TIM_HandleTypeDef *htim)
 			}
 			isCaptured = 0;
 		}
-		period = (float)rawValue / 1000000.0f;
+		float period = (float)rawValue / 1000000.0f;
 		float bpmInstant = 60.0f / period;
 
 		bpmSum += bpmInstant;
@@ -250,7 +256,9 @@ void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef *htim)
 				HAL_TIM_Base_Stop_IT(&htim11);
 			}
 		}
-		__HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, convertCCR(tick));
+		__HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_1, convertCCR(tick)); //Green
+		__HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_2, convertCCR(tick)); //Red
+		__HAL_TIM_SET_COMPARE(&htim3, TIM_CHANNEL_3, convertCCR(tick)); //Blue
 	}
 }
 
